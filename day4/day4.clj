@@ -8,16 +8,19 @@
                  (<= (count (disj (set (map second col)) \?)) 1)))))
 
 (defn find-shortest-period [line]
-  (first (filter #(valid-period? line %) (range 1( inc (count line))))))
+  (->> (range 1 (inc (count line)))
+       (filter #(valid-period? line %))
+       first))
 
 (assert (= (find-shortest-period "o??v???y") 5))
 (assert (= (find-shortest-period "??bg?v??") 4))
 (assert (= (find-shortest-period "??b?????") 1))
 
-(->> (slurp "input")
-     (str/split-lines)
-     (str/join)
+;; use ->> for part one
+(-> (slurp "input")
+     ;; (str/split-lines)
+     (str/replace #"\R" "")
      ;; (map find-shortest-period)
      ;; (apply +)
-     (find-shortest-period)
-     (println))
+     find-shortest-period
+     println)
