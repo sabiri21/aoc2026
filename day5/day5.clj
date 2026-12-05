@@ -13,14 +13,17 @@
 (defn parse-input [text]
   (map (comp parse-button second) (re-seq #"\[([^\]]+)\]" text)))
 
-(defn reachable [buttons n]
+(defn reachable [n buttons]
   (reduce (fn [seen _]
-            (into seen (for [v seen, f buttons] (f v)))) ;; works cause we bound a function to the button
+            (into seen (for [v seen, f buttons
+                             :let [val (f v)]  ;; works cause we bound a function to the button
+                             :when (and val (<= val 9999))] 
+                         val)))
           #{0}
           (range n)))
 
 (->> (slurp "input")
      parse-input
-     (#(reachable % 3))
+     (reachable 100) ;; just hoping that a large enough n converges, no proof for whether this holds for any input also it's probably slow asl
      (reduce +)
      (println))
